@@ -92,6 +92,22 @@ def build_record(msg: dict, prediction: dict, duration_ms: float) -> dict:
         "modelLatencyMs": prediction.get("inference_ms"),
         "durationMs": round(duration_ms, 1),
         "sizeBytes": msg["size"],
+        "status": "ok",
+    }
+
+
+def build_rejection_record(blob_name: str, etag: str, size: int, reason: str) -> dict:
+    """Record for a file the dispatcher refused, so the dashboard can show it with its reason."""
+    ts = now_iso()
+    return {
+        "id": inference_id(blob_name, etag or ts),
+        "fileName": blob_name,
+        "etag": (etag or "").strip('"'),
+        "timestamp": ts,
+        "day": ts[:10],
+        "status": "rejected",
+        "reason": reason,
+        "sizeBytes": size,
     }
 
 

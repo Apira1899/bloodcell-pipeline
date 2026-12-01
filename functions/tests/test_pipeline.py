@@ -61,3 +61,16 @@ def test_build_record():
     assert r["fileName"] == "dir/x.png" and r["prediction"] == "platelet"
     assert r["id"] == p.inference_id("dir/x.png", "0x1")
     assert p.output_blob_name("dir/x.png") == "dir/x.json"
+
+
+def test_build_rejection_record():
+    r = p.build_rejection_record("photo.jpeg", '"0xABC"', 1234, "image is 387x516, not square")
+    assert r["status"] == "rejected" and r["reason"].startswith("image is 387x516")
+    assert r["id"] == p.inference_id("photo.jpeg", "0xABC") and "/" not in r["id"]
+    assert r["etag"] == "0xABC"
+
+
+def test_ok_record_has_status():
+    m = p.make_queue_message("x.png", "0x1", 10, None)
+    r = p.build_record(m, {"cell_type": "platelet", "class_id": 7, "confidence": 0.9, "model_version": "1.0.0"}, 1.0)
+    assert r["status"] == "ok"

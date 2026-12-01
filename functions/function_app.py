@@ -100,7 +100,7 @@ def dispatcher(event: func.EventGridEvent, msg: func.Out[str]) -> None:
         reason = p.check_content(content)
 
     if reason:
-        _reject(blob_name, reason, content)
+        _reject(blob_name, reason, content, etag, size)
         return
 
     message = p.make_queue_message(blob_name, etag, size, event.event_time.isoformat() if event.event_time else None)
@@ -108,8 +108,8 @@ def dispatcher(event: func.EventGridEvent, msg: func.Out[str]) -> None:
     log.info("dispatcher: queued %s", message)
 
 
-def _reject(blob_name: str, reason: str, content: bytes | None) -> None:
-    """Copy the file to rejected/ (same name) + a .reason.json file explaining why."""
+def _reject(blob_name: str, reason: str, content: bytes | None, etag: str = "", size: int = 0) -> None:
+    """Copy the file to rejected/ (same name) + a .reason.json file + a Cosmos DB record for the dashboard."""
     svc = blob_service()
     if content is None:
         try:
@@ -120,6 +120,10 @@ def _reject(blob_name: str, reason: str, content: bytes | None) -> None:
     svc.get_blob_client("rejected", blob_name + ".reason.json").upload_blob(
         json.dumps({"file": blob_name, "reason": reason, "rejected_at": p.now_iso()}),
         overwrite=True, content_settings=ContentSettings(content_type="application/json"))
+    try:  # shown on the dashboard as a "rejected" row; never blocks the rejection itself
+        cosmos_container().upsert_item(p.build_rejection_record(blob_name, etag, size, reason))
+    except Exception:
+        log.exception("dispatcher: could not record the rejection in Cosmos DB")
     _metric("rejected", reason=reason.split(":")[0][:40])
     log.warning("dispatcher: REJECTED %s -> %s", blob_name, reason)
 
@@ -187,7 +191,7 @@ def recent(req: func.HttpRequest) -> func.HttpResponse:
         limit = 20
     items = list(cosmos_container().query_items(
         query=f"SELECT TOP {limit} c.id, c.fileName, c.timestamp, c.prediction, c.confidence, "
-              "c.modelVersion, c.durationMs, c.modelLatencyMs FROM c ORDER BY c.timestamp DESC",
+              "c.modelVersion, c.durationMs, c.modelLatencyMs, c.status, c.reason FROM c ORDER BY c.timestamp DESC",
         enable_cross_partition_query=True))
     return func.HttpResponse(json.dumps(items), mimetype="application/json",
                              headers={"Cache-Control": "no-store"})
