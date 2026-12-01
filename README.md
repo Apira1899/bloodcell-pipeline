@@ -18,20 +18,21 @@ A microscope image of a blood cell dropped into Azure Blob Storage is **validate
 
 ```mermaid
 flowchart LR
-    U([User / script]) -->|upload .png/.jpg| IN[(Blob Storage<br/>input/)]
-    IN -->|BlobCreated<br/>filter: /containers/input/| EG{{Event Grid<br/>system topic}}
-    EG --> D[dispatcher<br/>Event Grid trigger]
-    D -->|invalid| REJ[(rejected/<br/>+ .reason.json)]
-    D -->|valid: JSON message| Q[[Storage Queue<br/>inference-requests]]
-    Q --> W[worker<br/>queue trigger]
-    Q -. 5 failed attempts .-> PQ[[inference-requests-poison]]
-    W -->|POST /predict| API[ML API – FastAPI + ONNX<br/>Container Apps 0→2 replicas]
-    W --> OUT[(output/*.json)]
-    W -->|upsert| DB[(Cosmos DB Free Tier<br/>pipeline/inferences)]
-    DB --> R[recent<br/>HTTP GET /api/recent]
-    R --> WEB[Dashboard<br/>static site $web + Chart.js]
+    U(["User / script"]) -->|"upload .png / .jpg"| IN[("Blob Storage<br/>input/")]
+    IN -->|"BlobCreated<br/>filter: /containers/input/"| EG{{"Event Grid<br/>system topic"}}
+    EG --> D["dispatcher<br/>Event Grid trigger"]
+    D -->|"invalid"| REJ[("rejected/<br/>+ .reason.json")]
+    D -->|"valid: JSON message"| Q[["Storage Queue<br/>inference-requests"]]
+    Q --> W["worker<br/>queue trigger"]
+    Q -.->|"5 failed attempts"| PQ[["inference-requests-poison"]]
+    W -->|"POST /predict"| API["ML API: FastAPI + ONNX<br/>Container Apps, 0 to 2 replicas"]
+    W --> OUT[("output/*.json")]
+    W -->|"upsert"| DB[("Cosmos DB Free Tier<br/>pipeline/inferences")]
+    D -->|"rejection record"| DB
+    DB --> R["recent<br/>HTTP GET /api/recent"]
+    R --> WEB["Dashboard<br/>static site $web + Chart.js"]
 
-    subgraph Function App – Flex Consumption, Python 3.12
+    subgraph FA["Function App: Flex Consumption, Python 3.12"]
       D
       W
       R
@@ -374,4 +375,3 @@ az group list -o table                        # no leftover DefaultResourceGroup
 | BALASUNDRAM Nandaa | Demo video |
 
 Time log: [`docs/time_log.md`](docs/time_log.md).
-
