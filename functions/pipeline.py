@@ -10,6 +10,8 @@ from PIL import Image, UnidentifiedImageError
 ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg"}
 MAX_FILE_BYTES = int(os.getenv("MAX_FILE_BYTES", "1000000"))  # 1 MB, same as model/input_schema.json
 MIN_SIDE, MAX_SIDE = 8, 4096
+# BloodMNIST images are single-cell crops, always square (28x28): a photo or screenshot is not
+MAX_ASPECT = float(os.getenv("MAX_ASPECT", "1.2"))
 
 
 def blob_name_from_url(url: str, container: str = "input") -> str:
@@ -46,6 +48,8 @@ def check_content(data: bytes) -> str | None:
         return f"image format {fmt} not allowed"
     if not (MIN_SIDE <= w <= MAX_SIDE and MIN_SIDE <= h <= MAX_SIDE):
         return f"image size {w}x{h} out of range"
+    if max(w, h) / min(w, h) > MAX_ASPECT:
+        return f"image is {w}x{h}, not square: expected a single blood cell crop"
     return None
 
 

@@ -32,6 +32,13 @@ def test_check_content():
     assert p.check_content(_png((4, 4))) is not None          # too small
 
 
+def test_check_content_rejects_non_square_photos():
+    assert p.check_content(_png((387, 516))) is not None      # portrait photo
+    assert p.check_content(_png((1280, 720))) is not None     # screenshot
+    assert "not square" in p.check_content(_png((387, 516)))
+    assert p.check_content(_png((30, 28))) is None            # almost square crop is fine
+
+
 def test_idempotency_key_is_stable():
     a = p.inference_id("x.png", '"0x8DC"')
     assert a == p.inference_id("x.png", "0x8DC")                # quotes ignored
