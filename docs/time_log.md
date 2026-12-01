@@ -1,6 +1,6 @@
 # Time log – team `bcellaj`
 
-One line per work session. Durations are actual working time. **Each member fills in their own lines.**
+One line per work session. Durations marked ≈ are approximate and confirmed by each member. **Each member checks their own lines.**
 
 | Date | Member | Task | Duration | Blocker / note |
 |---|---|---|---|---|
@@ -15,8 +15,12 @@ One line per work session. Durations are actual working time. **Each member fill
 | 24/11/2026 | Apiramy | Budget $25 (20/50/80 %), traffic generation, 3 KQL queries + screenshots | 0 h 30 | A budget `budget-dscc` already existed → `budget-bcellaj` on the resource group |
 | 24/11/2026 | Apiramy | Alert (action group + log alert), deliberate trigger, email verification | 1 h 00 | Hidden CLI extension prompt; email receivers must be verified (OTP) |
 | 24/11/2026 | Apiramy | README, screenshots, documentation | 0 h 45 | – |
-| _dd/mm_ | _Teammate 2_ | _task_ | _h_ | _blocker_ |
-| _dd/mm_ | _Teammate 3_ | _task_ | _h_ | _blocker_ |
+| 26/11/2026 | UDAIYAKUMAR Rajarethinam | Project report: structure, sections 1–5, screenshots | ≈ 2 h 00 | Report too long (23 pages) → cut to 10 |
+| 30/11/2026 | UDAIYAKUMAR Rajarethinam | README review: team section, problems table, links | ≈ 1 h 30 | – |
+| 27/11/2026 | THAPASURAMAN Thavamani | Presentation: outline, slide design, screenshots | ≈ 2 h 00 | – |
+| 30/11/2026 | THAPASURAMAN Thavamani | Presentation redesign to 12 step-by-step slides | ≈ 1 h 30 | Too many general slides → focused on what we did |
+| 01/12/2026 | BALASUNDRAM Nandaa | Demo video: script and rehearsal of the live demo | ≈ 1 h 00 | – |
+| _dd/12_ | BALASUNDRAM Nandaa | Demo video: recording and editing (5 min) | ≈ 2 h 00 (planned) | – |
 | _D15_ | _member_ | Cost report: actual cost in Cost Management | _h_ | – |
 | _defence_ | All | Video recording + defence rehearsal | _h_ | – |
 | _defence + 1_ | Apiramy | Clean-up (`az group delete`) + proofs | _h_ | – |
@@ -25,7 +29,8 @@ One line per work session. Durations are actual working time. **Each member fill
 
 | Member | Total |
 |---|---|
-| Apiramy Jeyaharan | 9 h 45 (to date) |
-| _Teammate 2_ | _h_ |
-| _Teammate 3_ | _h_ |
-| **Team** | _h_ |
+| JEYAHARAN Apiramy | 9 h 45 (to date) |
+| UDAIYAKUMAR Rajarethinam | ≈ 2 h 30 |
+| THAPASURAMAN Thavamani | ≈ 1 h 30 |
+| BALASUNDRAM Nandaa | ≈ 1 h 00 (incl. planned recording) |
+| **Team** | ≈ 14 h 45 |

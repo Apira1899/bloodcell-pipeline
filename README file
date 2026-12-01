@@ -1,13 +1,13 @@
 # BloodCell pipeline – Event-driven ML pipeline on Azure
 
 **ECE Paris – Distributed Systems and AI – Capstone project 2026–2027**
-Team `bcellaj` · Apiramy Jeyaharan · Thavamani Thapasuraman · Rajarethinam UDAIYAKUMAR .
-BALASUNDARAM Nanadaa .
+Team `bcellaj` · JEYAHARAN Apiramy · THAPASURAMAN Thavamani · UDAIYAKUMAR Rajarethinam · BALASUNDRAM Nandaa
 
 A microscope image of a blood cell dropped into Azure Blob Storage is **validated, queued, classified by a containerised ML API, stored, and shown on a live dashboard** – automatically, monitored, deployed from GitHub, for a few cents.
 
 | | Link |
 |---|---|
+| Demo video (5 min) | _add the YouTube (unlisted) or Google Drive link here_ |
 | Live dashboard | https://stbcellajpipe.z28.web.core.windows.net |
 | ML API (Container Apps) | https://api-bcellaj.politegrass-8d42c874.francecentral.azurecontainerapps.io/docs |
 | Recent inferences (Function) | https://func-bcellaj.azurewebsites.net/api/recent |
@@ -152,9 +152,9 @@ One Flex Consumption Function App, Python 3.12, v2 programming model, three func
 
 | Function | Trigger | Role |
 |---|---|---|
-| `dispatcher` | Event Grid (`BlobCreated` on `input/`) | checks **extension** (.png/.jpg/.jpeg), **size** (≤ 1 MB, not empty), **schema** (really a PNG/JPEG, 8–4096 px). Valid → message to `inference-requests`. Invalid → copy to `rejected/` + `<name>.reason.json` |
+| `dispatcher` | Event Grid (`BlobCreated` on `input/`) | checks **extension** (.png/.jpg/.jpeg), **size** (≤ 1 MB, not empty), **schema** (really a PNG/JPEG, 8–4096 px, **square** like a single-cell crop). Valid → message to `inference-requests`. Invalid → copy to `rejected/` + `<name>.reason.json` + a `status: "rejected"` record shown in red on the dashboard |
 | `worker` | queue `inference-requests` | **idempotent** (id = SHA-256 of blob name + ETag; skips if already in Cosmos; upsert write), reused HTTP client with **timeout**, calls `/predict`, writes `output/<name>.json` and the metadata to Cosmos DB, emits metrics |
-| `recent` | HTTP `GET /api/recent` | last 20 inferences, CORS restricted to the dashboard origin |
+| `recent` | HTTP `GET /api/recent` | last 20 files (results and rejections), CORS restricted to the dashboard origin |
 
 ### Example Event Grid event (input of the dispatcher)
 
@@ -342,15 +342,17 @@ az role assignment create --role Contributor --assignee-object-id <principalId> 
 | Python 3.12 runtime on Flex Consumption | remote build failed: `azure-functions==2.4.0` requires Python ≥ 3.13 | Pinned `azure-functions==1.26.0` |
 | Cloud Shell is ephemeral | variables lost after each disconnection (`expected one argument` errors) | Variables block kept in a text file and pasted at the start of every session |
 | CLI extensions prompt (Y/n) in Cloud Shell | a hidden prompt blocked a command | `az config set extension.use_dynamic_install=yes_without_prompt` |
-| A budget named `budget-dscc` already existed in the subscription | – | Created `budget-bcellaj` scoped to the project resource group |
+| A budget named `budget-dscc` already existed in the subscription | – | Created a separate project budget (`rg-projet-bcellaj`) with a filter on the project resource group |
+| A non-cell photo (a person) was classified as a blood cell | the model has no "unknown" class, so it always picks one of the 8 | Dispatcher now rejects non-square images before the model; rejections are shown on the dashboard with a plain-language reason |
+| Budget showed $0.00 on 1 December | the budget resets every month | Project total read in Cost analysis (custom date range, filter on the resource group) |
 | $100 credit shared with all courses | – | Budget $25 + alerts 20/50/80 %, App Insights cap 0.2 GB/day, scale to zero, deletion after the defence |
 
 ---
 
 ## 11. Costs
 
-Budget `budget-bcellaj`: **$25** on the resource group, alerts at 20 %, 50 %, 80 %. Tags `projet=dscc`, `equipe=bcellaj`.
-Initial estimate ≈ **$0–3** for 15 days (Functions, Container Apps, Event Grid and Cosmos DB within free grants; storage < $0.20; alert < $0.50).
+Budget `rg-projet-bcellaj`: **$25**, filtered on the project resource group, alerts at 20 %, 50 %, 80 % (resets monthly). Tags `projet=dscc`, `equipe=bcellaj`.
+Spent so far: **$0.02** (20 Nov – 1 Dec). Initial estimate ≈ **$0–1** for 15 days (Functions, Container Apps, Event Grid and Cosmos DB within free grants; storage < $0.20; alert < $0.50).
 Actual cost on D15 and proof of deletion: [`docs/cost_report.md`](docs/cost_report.md).
 
 Clean-up after the defence:
@@ -366,9 +368,9 @@ az group list -o table                        # no leftover DefaultResourceGroup
 
 | Member | Main parts |
 |---|---|
-| Apiramy Jeyaharan | Model training, ML API, Azure infrastructure, Function App pipeline, CI/CD |
-| _<teammate 2>_ | _<part>_ |
-| _<teammate 3>_ | _<part>_ |
+| JEYAHARAN Apiramy | Model training, ML API, Azure infrastructure, event-driven pipeline, dashboard, monitoring, CI/CD |
+| UDAIYAKUMAR Rajarethinam | Documentation: project report and README |
+| THAPASURAMAN Thavamani | Presentation slides |
+| BALASUNDRAM Nandaa | Demo video |
 
 Time log: [`docs/time_log.md`](docs/time_log.md).
-
